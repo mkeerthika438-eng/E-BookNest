@@ -1,3 +1,4 @@
+const { isStaffRole } = require('../middleware/auth');
 const pool = require('../config/db');
 
 // GET /api/reviews/:bookId
@@ -72,7 +73,7 @@ exports.deleteReview = async (req, res) => {
     const { id } = req.params;
     const [rows] = await pool.query('SELECT * FROM reviews WHERE id = ?', [id]);
     if (rows.length === 0) return res.status(404).json({ success: false, message: 'Review not found.' });
-    if (rows[0].user_id !== req.user.id && req.user.role !== 'admin') {
+    if (rows[0].user_id !== req.user.id && !isStaffRole(req.user.role)) {
       return res.status(403).json({ success: false, message: 'You can only delete your own review.' });
     }
     await pool.query('DELETE FROM reviews WHERE id = ?', [id]);

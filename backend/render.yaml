@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: ebooknest-api
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: STORAGE_MODE
+        value: hybrid
+      - key: DB_SSL
+        value: "true"
+      - key: ALLOW_VERCEL_PREVIEWS
+        value: "true"

@@ -1,9 +1,9 @@
 const express = require('express');
 const router = express.Router();
 const ctrl = require('../controllers/dashboardController');
-const { authenticate, requireAdmin } = require('../middleware/auth');
+const { authenticate, requireStaff } = require('../middleware/auth');
 
 router.get('/user', authenticate, ctrl.userDashboard);
-router.get('/admin', authenticate, requireAdmin, ctrl.adminDashboard);
+router.get('/admin', authenticate, requireStaff, ctrl.adminDashboard);
 
 module.exports = router;

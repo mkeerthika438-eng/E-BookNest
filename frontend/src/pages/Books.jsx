@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { SlidersHorizontal, X } from 'lucide-react';
-import api from '../services/api';
+import api, { extractErrorMessage } from '../services/api';
 import BookCard from '../components/BookCard';
 import { BookSkeletonGrid, EmptyState, ErrorState } from '../components/StateViews';
 
@@ -9,13 +9,16 @@ export default function Books() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [books, setBooks] = useState([]);
   const [categories, setCategories] = useState([]);
+  const [departments, setDepartments] = useState([]);
   const [pagination, setPagination] = useState({ page: 1, totalPages: 1 });
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState('');
   const [showFilters, setShowFilters] = useState(false);
 
   const search = searchParams.get('search') || '';
   const category = searchParams.get('category') || '';
+  const department_id = searchParams.get('department_id') || '';
+  const resource_type = searchParams.get('resource_type') || '';
   const availability = searchParams.get('availability') || '';
   const ebook = searchParams.get('ebook') || '';
   const sort = searchParams.get('sort') || 'recent';
@@ -30,34 +33,37 @@ export default function Books() {
 
   const load = useCallback(() => {
     setLoading(true);
-    setError(false);
-    api.get('/books', { params: { search, category, availability, ebook, sort, page, limit: 12 } })
-      .then(res => {
-        setBooks(res.data.books);
-        setPagination(res.data.pagination);
+    setError('');
+    api.get('/books', {
+      params: { search, category, department_id, resource_type, availability, ebook, sort, page, limit: 12 }
+    })
+      .then((res) => {
+        setBooks(res.data.books || []);
+        setPagination(res.data.pagination || { page: 1, totalPages: 1 });
       })
-      .catch(() => setError(true))
+      .catch((err) => setError(extractErrorMessage(err, 'Could not load books.')))
       .finally(() => setLoading(false));
-  }, [search, category, availability, ebook, sort, page]);
+  }, [search, category, department_id, resource_type, availability, ebook, sort, page]);
 
   useEffect(() => { load(); }, [load]);
+
   useEffect(() => {
-    api.get('/books/categories/list').then(res => setCategories(res.data.categories)).catch(() => {});
+    api.get('/books/categories/list').then((res) => setCategories(res.data.categories || [])).catch(() => {});
+    api.get('/institution').then((res) => setDepartments(res.data.departments || [])).catch(() => {});
   }, []);
 
   const clearFilters = () => setSearchParams({});
-
-  const hasFilters = category || availability || ebook || search;
+  const hasFilters = category || department_id || resource_type || availability || ebook || search;
 
   return (
     <div className="container" style={{ padding: '32px 24px 60px' }}>
       <div className="flex-between mb-24" style={{ flexWrap: 'wrap', gap: 12 }}>
         <div>
-          <h2 style={{ margin: 0 }}>Browse Books</h2>
+          <h2 style={{ margin: 0 }}>Browse Institutional Catalog</h2>
           {search && <p className="muted text-sm" style={{ margin: '4px 0 0' }}>Results for "{search}"</p>}
         </div>
-        <button className="btn btn-outline btn-sm" onClick={() => setShowFilters(s => !s)}>
-          <SlidersHorizontal size={15} /> Filters
+        <button className="btn btn-outline btn-sm" onClick={() => setShowFilters((s) => !s)}>
+          <SlidersHorizontal size={15} /> {showFilters ? 'Hide Filters' : 'Filters & Sort'}
         </button>
       </div>
 
@@ -65,28 +71,37 @@ export default function Books() {
         <div className="card mb-24" style={{ padding: 18, display: 'flex', gap: 14, flexWrap: 'wrap', alignItems: 'flex-end' }}>
           <div>
             <label className="text-sm" style={{ fontWeight: 600, display: 'block', marginBottom: 6 }}>Category</label>
-            <select className="input" value={category} onChange={(e) => updateParam('category', e.target.value)} style={{ minWidth: 170 }}>
+            <select className="input" value={category} onChange={(e) => updateParam('category', e.target.value)} style={{ minWidth: 165 }}>
               <option value="">All categories</option>
-              {categories.map(c => <option key={c} value={c}>{c}</option>)}
+              {categories.map((c) => <option key={c} value={c}>{c}</option>)}
+            </select>
+          </div>
+          <div>
+            <label className="text-sm" style={{ fontWeight: 600, display: 'block', marginBottom: 6 }}>Department</label>
+            <select className="input" value={department_id} onChange={(e) => updateParam('department_id', e.target.value)} style={{ minWidth: 165 }}>
+              <option value="">All departments</option>
+              {departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
+            </select>
+          </div>
+          <div>
+            <label className="text-sm" style={{ fontWeight: 600, display: 'block', marginBottom: 6 }}>Format</label>
+            <select className="input" value={resource_type} onChange={(e) => updateParam('resource_type', e.target.value)} style={{ minWidth: 145 }}>
+              <option value="">All formats</option>
+              <option value="physical">Physical Only</option>
+              <option value="ebook">Digital Only</option>
+              <option value="both">Physical + E-Book</option>
             </select>
           </div>
           <div>
             <label className="text-sm" style={{ fontWeight: 600, display: 'block', marginBottom: 6 }}>Availability</label>
-            <select className="input" value={availability} onChange={(e) => updateParam('availability', e.target.value)} style={{ minWidth: 150 }}>
+            <select className="input" value={availability} onChange={(e) => updateParam('availability', e.target.value)} style={{ minWidth: 145 }}>
               <option value="">All</option>
               <option value="available">Available now</option>
             </select>
           </div>
           <div>
-            <label className="text-sm" style={{ fontWeight: 600, display: 'block', marginBottom: 6 }}>E-book</label>
-            <select className="input" value={ebook} onChange={(e) => updateParam('ebook', e.target.value)} style={{ minWidth: 150 }}>
-              <option value="">Any</option>
-              <option value="true">E-book available</option>
-            </select>
-          </div>
-          <div>
             <label className="text-sm" style={{ fontWeight: 600, display: 'block', marginBottom: 6 }}>Sort by</label>
-            <select className="input" value={sort} onChange={(e) => updateParam('sort', e.target.value)} style={{ minWidth: 170 }}>
+            <select className="input" value={sort} onChange={(e) => updateParam('sort', e.target.value)} style={{ minWidth: 160 }}>
               <option value="recent">Recently added</option>
               <option value="az">A–Z</option>
               <option value="za">Z–A</option>
@@ -101,13 +116,13 @@ export default function Books() {
       )}
 
       {loading && <BookSkeletonGrid count={12} />}
-      {!loading && error && <ErrorState message="Could not load books. Check that the backend server is running." onRetry={load} />}
+      {!loading && error && <ErrorState message={error} onRetry={load} />}
       {!loading && !error && books.length === 0 && (
         <EmptyState title="No books found" message="Try a different search term or clear your filters." />
       )}
       {!loading && !error && books.length > 0 && (
         <>
-          <div className="grid-books">{books.map(b => <BookCard key={b.id} book={b} />)}</div>
+          <div className="grid-books">{books.map((b) => <BookCard key={b.id} book={b} />)}</div>
           {pagination.totalPages > 1 && (
             <div className="flex-center gap-8 mt-32">
               <button className="btn btn-ghost btn-sm" disabled={pagination.page <= 1}

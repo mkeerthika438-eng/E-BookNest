@@ -11,13 +11,33 @@ export function AuthProvider({ children }) {
     const stored = localStorage.getItem('ebooknest_user');
     const token = localStorage.getItem('ebooknest_token');
     if (stored && token) {
-      setUser(JSON.parse(stored));
+      try {
+        setUser(JSON.parse(stored));
+      } catch {
+        localStorage.removeItem('ebooknest_user');
+      }
+      // Refresh user role/profile quietly in background
+      api.get('/auth/me')
+        .then((res) => {
+          if (res.data?.user) {
+            setUser(res.data.user);
+            localStorage.setItem('ebooknest_user', JSON.stringify(res.data.user));
+          }
+        })
+        .catch(() => {})
+        .finally(() => setLoading(false));
+    } else {
+      setLoading(false);
     }
-    setLoading(false);
   }, []);
 
   const login = (userData, token) => {
     localStorage.setItem('ebooknest_token', token);
+    localStorage.setItem('ebooknest_user', JSON.stringify(userData));
+    setUser(userData);
+  };
+
+  const updateUser = (userData) => {
     localStorage.setItem('ebooknest_user', JSON.stringify(userData));
     setUser(userData);
   };
@@ -28,10 +48,29 @@ export function AuthProvider({ children }) {
     setUser(null);
   };
 
-  const isAdmin = user?.role === 'admin';
+  const role = user?.role || null;
+  const isAdmin = role === 'admin' || role === 'super_admin';
+  const isLibrarian = role === 'librarian';
+  const isStaff = isAdmin || isLibrarian;
+  const isFaculty = role === 'faculty';
+  const isStudent = role === 'student';
 
   return (
-    <AuthContext.Provider value={{ user, login, logout, isAdmin, loading }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        role,
+        login,
+        updateUser,
+        logout,
+        isAdmin,
+        isLibrarian,
+        isStaff,
+        isFaculty,
+        isStudent,
+        loading
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

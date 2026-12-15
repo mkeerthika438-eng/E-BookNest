@@ -7,7 +7,9 @@
   "scripts": {
     "dev": "nodemon server.js",
     "start": "node server.js",
-    "seed": "node utils/seed.js"
+    "migrate": "node utils/migrate.js",
+    "seed": "node utils/seed.js",
+    "build": "node -c server.js && node -c utils/migrate.js"
   },
   "dependencies": {
     "bcrypt": "^5.1.1",
@@ -19,6 +21,7 @@
     "mysql2": "^3.10.0",
     "node-cron": "^3.0.3",
     "nodemailer": "^6.9.14",
+    "pdf-parse": "^1.1.1",
     "qrcode": "^1.5.3"
   },
   "devDependencies": {
