@@ -57,7 +57,7 @@ exports.getBooks = async (req, res) => {
       LEFT JOIN reviews r ON r.book_id = b.id AND r.status = 'visible'
       LEFT JOIN borrowings br ON br.book_id = b.id
       ${whereClause}
-      GROUP BY b.id
+ GROUP BY b.id, d.name, c.name
       ${ratingHaving}
     `;
 
