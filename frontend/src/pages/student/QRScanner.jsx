@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { ScanLine, Keyboard, CameraOff, Library } from 'lucide-react';
-import api, { fileUrl } from '../../services/api';
+import api, { extractErrorMessage, fileUrl } from '../../services/api';
 
 const SCANNER_ID = 'qr-reader';
 
@@ -12,6 +12,8 @@ export default function QRScanner() {
   const [manualId, setManualId] = useState('');
   const [result, setResult] = useState(null);
   const [searching, setSearching] = useState(false);
+  const [borrowing, setBorrowing] = useState(false);
+  const [borrowed, setBorrowed] = useState(false);
   const scannerRef = useRef(null);
   const navigate = useNavigate();
 
@@ -74,6 +76,7 @@ export default function QRScanner() {
     try {
       const { data } = await api.get(`/books/qr/${bookId}`);
       setResult(data.book);
+      setBorrowed(false);
       await stopCamera();
     } catch (err) {
       toast.error(err.response?.data?.message || 'Unknown Book ID. Please check and try again.');
@@ -102,7 +105,38 @@ export default function QRScanner() {
   const scanAgain = () => {
     setResult(null);
     setCameraError(null);
+    setBorrowed(false);
     setMode('camera');
+  };
+
+  const borrowBook = async () => {
+    if (borrowing || borrowed) return;
+    if (result.available_copies < 1) {
+      toast.error('This book is currently unavailable.');
+      return;
+    }
+
+    setBorrowing(true);
+    try {
+      await api.post('/borrowings', { book_id: result.id, mode: 'issue' });
+      setResult((current) => ({
+        ...current,
+        available_copies: Math.max(0, current.available_copies - 1)
+      }));
+      setBorrowed(true);
+      toast.success('Book Borrowed Successfully!');
+    } catch (err) {
+      const message = extractErrorMessage(err, 'Could not borrow this book.');
+      if (message.includes('No copies currently available')) {
+        setResult((current) => ({ ...current, available_copies: 0 }));
+        toast.error('This book is currently unavailable.');
+      } else {
+        if (message.includes('already have an active or pending borrowing')) setBorrowed(true);
+        toast.error(message);
+      }
+    } finally {
+      setBorrowing(false);
+    }
   };
 
   return (
@@ -164,6 +198,13 @@ export default function QRScanner() {
             </span>
             {result.ebook_file && <span className="badge badge-blue" style={{ marginLeft: 6 }}>E-book</span>}
             <div className="flex gap-8 mt-16">
+              <button
+                className="btn btn-primary btn-sm"
+                onClick={borrowBook}
+                disabled={borrowing || borrowed}
+              >
+                {borrowing ? 'Borrowing…' : 'Borrow Now'}
+              </button>
               <button className="btn btn-primary btn-sm" onClick={() => navigate(`/books/${result.book_id}`)}>View Details</button>
               <button className="btn btn-ghost btn-sm" onClick={scanAgain}>Scan Another</button>
             </div>
