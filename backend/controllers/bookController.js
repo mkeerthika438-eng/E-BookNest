@@ -121,7 +121,7 @@ exports.getBookById = async (req, res) => {
        LEFT JOIN courses c ON c.id = b.course_id
        LEFT JOIN reviews r ON r.book_id = b.id AND r.status = 'visible'
        WHERE b.id = ? OR b.book_id = ?
-       GROUP BY b.id`,
+      GROUP BY b.id, d.name, c.name
       [id, id]
     );
     if (rows.length === 0) {
