@@ -7,7 +7,7 @@ import {
   LayoutDashboard, ScanLine, BookCopy, RefreshCw, Heart, History,
   Sparkles, Bell, UserCircle, Library, PlusSquare, QrCode, Users,
   ClipboardList, RotateCcw, MessageSquare, FileBarChart, GraduationCap,
-  Activity, BookmarkCheck, Armchair, Building2, ShieldAlert, ChevronLeft, ChevronRight
+  Activity, BookmarkCheck, Building2, ShieldAlert, ChevronLeft, ChevronRight
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
@@ -15,7 +15,6 @@ const studentLinks = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, end: true },
   { to: '/tracking', label: 'Process Tracking', icon: Activity },
   { to: '/exams', label: 'Govt Exam Prep', icon: GraduationCap },
-  { to: '/seats', label: 'Reading Room Seats', icon: Armchair },
   { to: '/qr-scanner', label: 'QR / Barcode Scan', icon: ScanLine },
   { to: '/my-books', label: 'My Books', icon: BookCopy },
   { to: '/reservations', label: 'Reservations', icon: BookmarkCheck },

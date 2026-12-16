@@ -19,7 +19,6 @@ export default function Footer() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
             <Link to="/books" style={{ color: '#94A3B8' }}>Browse Catalog</Link>
             <Link to="/exams" style={{ color: '#94A3B8' }}>Government Exam Prep</Link>
-            <Link to="/seats" style={{ color: '#94A3B8' }}>Reading Room Seats</Link>
             <Link to="/qr-scanner" style={{ color: '#94A3B8' }}>QR / Barcode Scanner</Link>
           </div>
         </div>

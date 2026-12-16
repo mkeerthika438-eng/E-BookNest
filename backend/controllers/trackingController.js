@@ -48,13 +48,6 @@ exports.studentTracking = async (req, res) => {
       [userId]
     );
 
-    const [seatReservations] = await pool.query(`
-      SELECT sr.*, s.seat_code, s.zone
-      FROM seat_reservations sr JOIN reading_room_seats s ON s.id = sr.seat_id
-      WHERE sr.user_id = ?
-      ORDER BY sr.reserved_date DESC
-    `, [userId]);
-
     res.json({
       success: true,
       summary: {
@@ -72,8 +65,7 @@ exports.studentTracking = async (req, res) => {
       renewals,
       readingProgress,
       examAttempts,
-      tickets,
-      seatReservations
+      tickets
     });
   } catch (err) {
     console.error(err);

@@ -19,7 +19,6 @@ import Dashboard from './pages/student/Dashboard';
 import QRScanner from './pages/student/QRScanner';
 import MyBooks from './pages/student/MyBooks';
 import Reservations from './pages/student/Reservations';
-import Seats from './pages/student/Seats';
 import Renewals from './pages/student/Renewals';
 import Wishlist from './pages/student/Wishlist';
 import ReadingHistory from './pages/student/ReadingHistory';
@@ -62,7 +61,6 @@ export default function App() {
           <Route path="/books/:id" element={<BookDetails />} />
           <Route path="/about" element={<About />} />
           <Route path="/contact" element={<Contact />} />
-          <Route path="/seats" element={<Seats />} />
           <Route path="/exams" element={<ExamHub />} />
           <Route path="/exams/:slug" element={<ExamCategoryPage />} />
           <Route path="/exams/attempt/:attemptId" element={

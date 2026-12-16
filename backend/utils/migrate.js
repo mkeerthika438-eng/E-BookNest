@@ -201,33 +201,6 @@ async function runMigrations() {
     `);
 
     await conn.query(`
-      CREATE TABLE IF NOT EXISTS reading_room_seats (
-        id INT AUTO_INCREMENT PRIMARY KEY,
-        seat_code VARCHAR(30) NOT NULL UNIQUE,
-        zone VARCHAR(80) NOT NULL DEFAULT 'Quiet Study Hall',
-        floor VARCHAR(40) NOT NULL DEFAULT '1st Floor',
-        has_power BOOLEAN NOT NULL DEFAULT TRUE,
-        status ENUM('available', 'maintenance') NOT NULL DEFAULT 'available'
-      ) ENGINE=InnoDB
-    `);
-
-    await conn.query(`
-      CREATE TABLE IF NOT EXISTS seat_reservations (
-        id INT AUTO_INCREMENT PRIMARY KEY,
-        seat_id INT NOT NULL,
-        user_id INT NOT NULL,
-        reserved_date DATE NOT NULL,
-        time_slot ENUM('morning_08_12', 'afternoon_12_16', 'evening_16_20') NOT NULL,
-        status ENUM('active', 'completed', 'cancelled') NOT NULL DEFAULT 'active',
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        FOREIGN KEY (seat_id) REFERENCES reading_room_seats(id) ON DELETE CASCADE,
-        FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-        UNIQUE KEY uniq_seat_slot (seat_id, reserved_date, time_slot, status),
-        INDEX idx_seat_res_user (user_id, reserved_date)
-      ) ENGINE=InnoDB
-    `);
-
-    await conn.query(`
       CREATE TABLE IF NOT EXISTS feedback_tickets (
         id INT AUTO_INCREMENT PRIMARY KEY,
         user_id INT NULL,
@@ -460,7 +433,7 @@ async function runMigrations() {
       ) ENGINE=InnoDB
     `);
 
-    // 9. Seed Initial Institutional Settings, Departments, Courses, Seats, Announcements, Staff & Exam Data (Non-destructive)
+    // 9. Seed Initial Institutional Settings, Departments, Courses, Announcements, Staff & Exam Data (Non-destructive)
     await seedInitialData(conn);
 
     console.log('✅ Database migration & non-destructive seeding complete.');
@@ -476,7 +449,7 @@ async function seedInitialData(conn) {
     'Students may borrow up to 4 books for 14 days; Faculty members up to 8 books for 30 days.',
     'Up to 2 renewals (7 days each) are permitted before the due date if no reservation waitlist exists.',
     'Late returns incur a fine of ₹5 per day per book.',
-    'Maintain silence in Quiet Study Zones; reading room seat reservations hold for 15 minutes past slot start.',
+    'Maintain silence in Quiet Study Zones.',
     'Digital e-books and competitive exam resources are accessible 24/7 with your institutional login.'
   ]);
   await conn.query(
@@ -547,21 +520,6 @@ async function seedInitialData(conn) {
     ['Dr. Priya Narayanan', 'faculty@ebooknest.edu', '9666666666', 'FAC001', facultyPass, deptMap.CSE || null]
   );
 
-  // Reading Room Seats
-  const [[seatCount]] = await conn.query('SELECT COUNT(*) AS cnt FROM reading_room_seats');
-  if (seatCount.cnt === 0) {
-    const seats = [];
-    for (let i = 1; i <= 12; i++) {
-      const zone = i <= 6 ? 'Quiet Study Hall' : i <= 10 ? 'Digital Pod Zone' : 'Competitive Exam Corner';
-      const floor = i <= 6 ? '1st Floor' : '2nd Floor';
-      seats.push([`S-${String(i).padStart(2, '0')}`, zone, floor, i <= 10 ? 1 : 0, 'available']);
-    }
-    await conn.query(
-      'INSERT INTO reading_room_seats (seat_code, zone, floor, has_power, status) VALUES ?',
-      [seats]
-    );
-  }
-
   // Announcements
   const [[annCount]] = await conn.query('SELECT COUNT(*) AS cnt FROM announcements');
   if (annCount.cnt === 0) {
@@ -569,7 +527,7 @@ async function seedInitialData(conn) {
       `INSERT INTO announcements (title, content, category, pinned) VALUES
        ('Welcome to E-BookNest Institutional Library 2.0', 'Explore our upgraded 3D digital book reader, AI research assistant, and dedicated Government Exam Preparation Hub (TNPSC, UPSC, SSC, Banking & Railways).', 'general', TRUE),
        ('Government Exam Mock Test Series Live', 'Daily practice questions, previous-year papers, and timed mock tests are now open for all students and faculty.', 'exam', TRUE),
-       ('Updated Library Rules & Reading Room Timings', 'Central Library operates Mon-Sat 8:00 AM - 8:00 PM. Reserve your reading room seat online before visiting.', 'rules', FALSE)`
+       ('Updated Library Rules & Timings', 'Central Library operates Mon-Sat 8:00 AM - 8:00 PM.', 'rules', FALSE)`
     );
   }
 

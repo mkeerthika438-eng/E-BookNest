@@ -2,7 +2,7 @@ import { useEffect, useState, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import {
   BookMarked, Search, Bell, Menu, X, LayoutDashboard, ScanLine,
-  LogOut, User, GraduationCap, Armchair, BookOpen
+  LogOut, User, GraduationCap, BookOpen
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
@@ -126,7 +126,6 @@ export default function Navbar() {
           <div className="desktop-nav-links flex" style={{ alignItems: 'center', gap: 4 }}>
             <Link to="/books" className="btn btn-ghost btn-sm"><BookOpen size={15} /> Catalog</Link>
             <Link to="/exams" className="btn btn-ghost btn-sm"><GraduationCap size={15} /> Exam Prep</Link>
-            <Link to="/seats" className="btn btn-ghost btn-sm"><Armchair size={15} /> Seats</Link>
           </div>
 
           <ThemeSelector compact />
@@ -203,7 +202,6 @@ export default function Navbar() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
             <Link to="/books" className="btn btn-ghost btn-sm" style={{ justifyContent: 'flex-start' }}>Browse Catalog</Link>
             <Link to="/exams" className="btn btn-ghost btn-sm" style={{ justifyContent: 'flex-start' }}>Government Exam Prep</Link>
-            <Link to="/seats" className="btn btn-ghost btn-sm" style={{ justifyContent: 'flex-start' }}>Reading Room Seats</Link>
             <Link to="/about" className="btn btn-ghost btn-sm" style={{ justifyContent: 'flex-start' }}>Rules & Institution Info</Link>
             <Link to="/contact" className="btn btn-ghost btn-sm" style={{ justifyContent: 'flex-start' }}>Contact & Support</Link>
             {!user && (

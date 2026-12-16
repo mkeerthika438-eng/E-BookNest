@@ -95,7 +95,6 @@ export default function Dashboard() {
 
       <div className="flex gap-12 mt-24" style={{ flexWrap: 'wrap' }}>
         <Link to="/recommendations" className="btn btn-outline">Smart Recommendations →</Link>
-        <Link to="/seats" className="btn btn-ghost">Reserve Reading Seat →</Link>
         <Link to="/wishlist" className="btn btn-ghost"><Heart size={14} /> Wishlist ({stats.wishlistCount})</Link>
       </div>
     </div>

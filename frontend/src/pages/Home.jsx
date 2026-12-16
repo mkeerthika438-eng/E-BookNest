@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   Search, ScanLine, BookOpen, Sparkles, ArrowRight, GraduationCap,
-  Armchair, Megaphone, Clock
+  Megaphone, Clock
 } from 'lucide-react';
 import api, { extractErrorMessage } from '../services/api';
 import { useAuth } from '../context/AuthContext';
@@ -72,7 +72,7 @@ export default function Home() {
             Discover, borrow, and read — built for your campus
           </h1>
           <p style={{ color: '#CBD5E1', maxWidth: 620, margin: '0 auto 30px', fontSize: '1.02rem', lineHeight: 1.6 }}>
-            {institution?.tagline || 'Search physical & digital books, scan QR codes, read 3D e-books, reserve reading room seats, and ace TNPSC, UPSC, SSC & Banking exams.'}
+            {institution?.tagline || 'Search physical & digital books, scan QR codes, read 3D e-books, and ace TNPSC, UPSC, SSC & Banking exams.'}
           </p>
 
           <form onSubmit={submitSearch} className="flex-center" style={{ gap: 10, maxWidth: 580, margin: '0 auto' }}>
@@ -98,9 +98,6 @@ export default function Home() {
             </Link>
             <Link to="/qr-scanner" className="btn btn-outline" style={{ borderColor: 'rgba(255,255,255,0.6)', color: '#fff' }}>
               <ScanLine size={16} /> Scan QR / Barcode
-            </Link>
-            <Link to="/seats" className="btn btn-outline" style={{ borderColor: 'rgba(255,255,255,0.6)', color: '#fff' }}>
-              <Armchair size={16} /> Reserve Seat
             </Link>
           </div>
         </div>
