@@ -4,7 +4,7 @@ import Navbar from '../components/Navbar';
 import PageTurnTransition from '../components/PageTurnTransition';
 import AIChatbot from '../components/AIChatbot';
 import {
-  LayoutDashboard, ScanLine, BookCopy, RefreshCw, Heart, History,
+  LayoutDashboard, ScanLine, BookCopy, BookOpen, RefreshCw, Heart, History,
   Sparkles, Bell, UserCircle, Library, PlusSquare, QrCode, Users,
   ClipboardList, RotateCcw, MessageSquare, FileBarChart, GraduationCap,
   Activity, BookmarkCheck, Building2, ShieldAlert, ChevronLeft, ChevronRight
@@ -16,6 +16,7 @@ const studentLinks = [
   { to: '/tracking', label: 'Process Tracking', icon: Activity },
   { to: '/exams', label: 'Govt Exam Prep', icon: GraduationCap },
   { to: '/qr-scanner', label: 'QR / Barcode Scan', icon: ScanLine },
+  { to: '/books?ebook=true', label: '3D E-Books', icon: BookOpen },
   { to: '/my-books', label: 'My Books', icon: BookCopy },
   { to: '/reservations', label: 'Reservations', icon: BookmarkCheck },
   { to: '/renewals', label: 'Renewals', icon: RefreshCw },
@@ -31,6 +32,7 @@ const librarianLinks = [
   { to: '/librarian/tracking', label: 'Workflow Tracking', icon: Activity },
   { to: '/admin/borrowings', label: 'Circulation & Requests', icon: ClipboardList },
   { to: '/librarian/reservations', label: 'Reservations Queue', icon: BookmarkCheck },
+  { to: '/books?ebook=true', label: '3D E-Books', icon: BookOpen },
   { to: '/admin/books', label: 'Book Inventory', icon: Library },
   { to: '/admin/books/add', label: 'Add Book', icon: PlusSquare },
   { to: '/admin/qr', label: 'QR Management', icon: QrCode },
@@ -46,6 +48,7 @@ const adminLinks = [
   { to: '/admin', label: 'Admin Dashboard', icon: LayoutDashboard, end: true },
   { to: '/admin/tracking', label: 'Audit & Tracking', icon: Activity },
   { to: '/admin/institution', label: 'Institution & Rules', icon: Building2 },
+  { to: '/books?ebook=true', label: '3D E-Books', icon: BookOpen },
   { to: '/admin/users', label: 'Users & Staff', icon: Users },
   { to: '/admin/books', label: 'Book Management', icon: Library },
   { to: '/admin/books/add', label: 'Add Book', icon: PlusSquare },

@@ -7,6 +7,7 @@ import {
 import { BarChart, Bar, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 import api, { extractErrorMessage } from '../../services/api';
 import { LoadingState, ErrorState } from '../../components/StateViews';
+import ThreeDBookShowcase from '../../components/ThreeDBookShowcase';
 
 const COLORS = ['#2563EB', '#0D9488', '#D97706', '#059669', '#DC2626', '#7C3AED', '#0284C7', '#EA580C'];
 
@@ -25,8 +26,8 @@ export default function AdminDashboard() {
   };
   useEffect(load, []);
 
-  if (loading) return <LoadingState label="Loading Institution Admin dashboard…" />;
-  if (error) return <ErrorState message={error} onRetry={load} />;
+  if (loading) return <div><SampleBookCollection /><LoadingState label="Loading Institution Admin dashboard…" /></div>;
+  if (error) return <div><SampleBookCollection /><ErrorState message={error} onRetry={load} /></div>;
 
   const { stats, charts } = data;
 
@@ -42,6 +43,8 @@ export default function AdminDashboard() {
           <Link to="/admin/tracking" className="btn btn-primary btn-sm"><Activity size={14} /> Audit & Tracking</Link>
         </div>
       </div>
+
+      <SampleBookCollection />
 
       <div className="grid-books" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(165px,1fr))', marginBottom: 28 }}>
         <StatCard icon={Library} label="Total Books" value={stats.totalBooks} color="var(--primary)" />
@@ -109,6 +112,17 @@ export default function AdminDashboard() {
           </ResponsiveContainer>
         </div>
       </div>
+    </div>
+  );
+}
+
+function SampleBookCollection() {
+  return (
+    <div className="mb-24">
+      <ThreeDBookShowcase />
+      <p className="text-sm muted" style={{ margin: '8px 0 0' }}>
+        These frontend showcase books are separate from institutional inventory and borrowing statistics.
+      </p>
     </div>
   );
 }

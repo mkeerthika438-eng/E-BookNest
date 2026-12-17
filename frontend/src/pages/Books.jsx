@@ -122,7 +122,12 @@ export default function Books() {
       {loading && <BookSkeletonGrid count={12} />}
       {!loading && error && <ErrorState message={error} onRetry={load} />}
       {!loading && !error && books.length === 0 && (
-        <EmptyState title="No books found" message="Try a different search term or clear your filters." />
+        <EmptyState
+          title={showThreeDBooks ? 'No institutional e-books found' : 'No books found'}
+          message={showThreeDBooks
+            ? 'The six featured 3D sample books above are ready to read. Institutional e-books appear here when added to the catalog.'
+            : 'Try a different search term or clear your filters.'}
+        />
       )}
       {!loading && !error && books.length > 0 && (
         <>
