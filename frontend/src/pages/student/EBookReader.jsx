@@ -8,14 +8,77 @@ import {
 } from 'lucide-react';
 import api, { fileUrl, extractErrorMessage } from '../../services/api';
 import { LoadingState, ErrorState } from '../../components/StateViews';
+import { getThreeDBookByRouteId } from '../../data/threeDBooks';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
   'pdfjs-dist/build/pdf.worker.min.mjs',
   import.meta.url
 ).toString();
 
-export default function EBookReader() {
+function SampleBookPage({ book, pageNumber, zoom }) {
+  const page = book.pages[pageNumber - 1];
+  if (!page) return null;
+
+  return (
+    <article className="sample-reader-page" style={{ '--sample-page-zoom': zoom / 100 }}>
+      <header className="sample-reader-page-header">
+        <span>{book.subject} <span aria-hidden="true">/</span> {book.author}</span>
+        <span>{String(pageNumber).padStart(2, '0')} / 10</span>
+      </header>
+      <h2>{page.title}</h2>
+      <div className="sample-reader-copy">
+        {page.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+      </div>
+      {page.diagram && (
+        <figure className="sample-reader-diagram">
+          <figcaption>{page.diagram.label}</figcaption>
+          <div className="sample-reader-diagram-flow">
+            {page.diagram.items.map((item, index) => (
+              <span className="sample-reader-diagram-step" key={item}>
+                <span>{item}</span>
+                {index < page.diagram.items.length - 1 && <ArrowRight size={16} aria-hidden="true" />}
+              </span>
+            ))}
+          </div>
+        </figure>
+      )}
+      {page.example && (
+        <aside className="sample-reader-example">
+          <strong>In practice</strong>
+          <p>{page.example}</p>
+        </aside>
+      )}
+      <footer className="sample-reader-page-footer">
+        <span>{book.title}</span>
+        <strong>{pageNumber}</strong>
+      </footer>
+    </article>
+  );
+}
+
+function SampleBookOpeningCover({ book }) {
+  return (
+    <div
+      className="sample-reader-opening-cover"
+      style={{ '--book-cover': book.coverColor, '--book-accent': book.coverAccent }}
+      aria-hidden="true"
+    >
+      <div className="sample-reader-cover-face">
+        <span>E-BOOKNEST · FIELD NOTES</span>
+        <BookOpen size={42} strokeWidth={1.2} />
+        <strong>{book.title}</strong>
+        <small>BY {book.author.toUpperCase()}</small>
+      </div>
+      <div className="sample-reader-cover-inside">
+        <span>Turn the page. Follow the idea.</span>
+      </div>
+    </div>
+  );
+}
+
+export default function EBookReader({ sampleOnly = false }) {
   const { id } = useParams();
+  const sampleBook = getThreeDBookByRouteId(id);
   const [book, setBook] = useState(null);
   const [pdfDoc, setPdfDoc] = useState(null);
   const [numPages, setNumPages] = useState(1);
@@ -30,6 +93,7 @@ export default function EBookReader() {
   const [rendering, setRendering] = useState(false);
   const [fallbackIframe, setFallbackIframe] = useState(false);
   const [error, setError] = useState('');
+  const [openingCover, setOpeningCover] = useState(false);
 
   const containerRef = useRef(null);
   const canvasRef = useRef(null);
@@ -37,6 +101,32 @@ export default function EBookReader() {
 
   useEffect(() => {
     let cancelled = false;
+    setLoading(true);
+    setError('');
+
+    if (sampleBook) {
+      setBook({ ...sampleBook, isSample: true });
+      setPdfDoc(null);
+      setFallbackIframe(false);
+      setNumPages(sampleBook.pages.length);
+      setPage(1);
+      setBookmarks([]);
+      setOpeningCover(true);
+      const openingTimer = setTimeout(() => setOpeningCover(false), 900);
+      setLoading(false);
+      return () => {
+        cancelled = true;
+        clearTimeout(openingTimer);
+      };
+    }
+
+    setOpeningCover(false);
+    if (sampleOnly) {
+      setError('The selected sample book could not be found.');
+      setLoading(false);
+      return () => { cancelled = true; };
+    }
+
     (async () => {
       try {
         const { data } = await api.get(`/books/${id}`);
@@ -77,7 +167,7 @@ export default function EBookReader() {
       }
     })();
     return () => { cancelled = true; };
-  }, [id]);
+  }, [id, sampleBook, sampleOnly]);
 
   // Render active PDF page onto canvas
   useEffect(() => {
@@ -107,7 +197,7 @@ export default function EBookReader() {
   }, [pdfDoc, page, zoom, fallbackIframe]);
 
   const saveProgress = useCallback((nextPage, total) => {
-    if (!book) return;
+    if (!book || book.isSample) return;
     clearTimeout(saveTimer.current);
     const pct = total > 0 ? Math.min(100, Number(((nextPage / total) * 100).toFixed(1))) : 0;
     saveTimer.current = setTimeout(() => {
@@ -189,7 +279,7 @@ export default function EBookReader() {
         }}
       >
         <div className="flex gap-12" style={{ alignItems: 'center' }}>
-          <Link to={`/books/${book.book_id}`} className="btn btn-ghost btn-sm"><ChevronLeft size={16} /> Back</Link>
+          <Link to={book.isSample ? '/books?ebook=true' : `/books/${book.book_id}`} className="btn btn-ghost btn-sm"><ChevronLeft size={16} /> Back</Link>
           <BookOpen size={18} color="var(--primary)" />
           <div>
             <strong style={{ fontSize: '0.95rem' }}>{book.title}</strong>
@@ -207,10 +297,12 @@ export default function EBookReader() {
           <button className="btn btn-ghost btn-sm" onClick={() => setZoom((z) => Math.min(180, z + 15))} title="Zoom In">
             <ZoomIn size={15} />
           </button>
-          <button className="btn btn-outline btn-sm" onClick={() => setShowBookmarks((s) => !s)}>
-            <Bookmark size={14} /> Bookmarks ({bookmarks.length})
-          </button>
-          {Boolean(book.allow_download) && (
+          {!book.isSample && (
+            <button className="btn btn-outline btn-sm" onClick={() => setShowBookmarks((s) => !s)}>
+              <Bookmark size={14} /> Bookmarks ({bookmarks.length})
+            </button>
+          )}
+          {!book.isSample && Boolean(book.allow_download) && (
             <a href={fileUrl(book.ebook_file)} download className="btn btn-ghost btn-sm" title="Download PDF">
               <Download size={15} />
             </a>
@@ -226,12 +318,22 @@ export default function EBookReader() {
         <div style={{ height: '100%', width: `${progressPct}%`, background: 'var(--primary)', transition: 'width 0.3s ease' }} />
       </div>
 
-      <div style={{ flex: 1, display: 'flex', position: 'relative' }}>
+      <div style={{ flex: 1, minWidth: 0, display: 'flex', position: 'relative' }}>
         {/* Main 3D Book Stage */}
-        <div style={{ flex: 1, padding: '28px 16px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', background: 'var(--surface-soft)' }}>
-          <div className="reader-book-stage">
-            <div className={`reader-page-spread ${flipAnim}`} style={{ background: '#fff', padding: 8, maxWidth: '94vw', overflow: 'auto' }}>
-              {!fallbackIframe ? (
+        <div style={{ flex: 1, minWidth: 0, padding: '28px 16px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', background: 'var(--surface-soft)' }}>
+          <div className={`reader-book-stage${book.isSample ? ' sample-reader-stage' : ''}`}>
+            <div
+              className={`reader-page-spread ${flipAnim}`}
+              style={book.isSample
+                ? { background: 'transparent', padding: 0, width: '100%', maxWidth: `${Math.round(760 * zoom / 100)}px`, overflow: 'visible' }
+                : { background: '#fff', padding: 8, maxWidth: '94vw', overflow: 'auto' }}
+            >
+              {book.isSample ? (
+                  <div className={`sample-reader-book${openingCover ? ' is-opening' : ''}`}>
+                  <SampleBookPage book={book} pageNumber={page} zoom={zoom} />
+                  {openingCover && <SampleBookOpeningCover book={book} />}
+                </div>
+              ) : !fallbackIframe ? (
                 <div style={{ position: 'relative' }}>
                   <canvas ref={canvasRef} style={{ display: 'block', borderRadius: 6, maxWidth: '100%', height: 'auto' }} />
                   {rendering && (

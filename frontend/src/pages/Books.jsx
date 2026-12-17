@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { SlidersHorizontal, X } from 'lucide-react';
 import api, { extractErrorMessage } from '../services/api';
 import BookCard from '../components/BookCard';
+import ThreeDBookShowcase from '../components/ThreeDBookShowcase';
 import { BookSkeletonGrid, EmptyState, ErrorState } from '../components/StateViews';
 
 export default function Books() {
@@ -23,6 +24,7 @@ export default function Books() {
   const ebook = searchParams.get('ebook') || '';
   const sort = searchParams.get('sort') || 'recent';
   const page = searchParams.get('page') || '1';
+  const showThreeDBooks = ebook === 'true';
 
   const updateParam = (key, value) => {
     const next = new URLSearchParams(searchParams);
@@ -59,13 +61,15 @@ export default function Books() {
     <div className="container" style={{ padding: '32px 24px 60px' }}>
       <div className="flex-between mb-24" style={{ flexWrap: 'wrap', gap: 12 }}>
         <div>
-          <h2 style={{ margin: 0 }}>Browse Institutional Catalog</h2>
+          <h2 style={{ margin: 0 }}>{showThreeDBooks ? '3D E-Books' : 'Browse Institutional Catalog'}</h2>
           {search && <p className="muted text-sm" style={{ margin: '4px 0 0' }}>Results for "{search}"</p>}
         </div>
         <button className="btn btn-outline btn-sm" onClick={() => setShowFilters((s) => !s)}>
           <SlidersHorizontal size={15} /> {showFilters ? 'Hide Filters' : 'Filters & Sort'}
         </button>
       </div>
+
+      {showThreeDBooks && <ThreeDBookShowcase />}
 
       {showFilters && (
         <div className="card mb-24" style={{ padding: 18, display: 'flex', gap: 14, flexWrap: 'wrap', alignItems: 'flex-end' }}>

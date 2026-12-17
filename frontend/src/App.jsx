@@ -66,6 +66,7 @@ export default function App() {
           <Route path="/exams/attempt/:attemptId" element={
             <ProtectedRoute><MockTestRunner /></ProtectedRoute>
           } />
+          <Route path="/read/sample/:id" element={<EBookReader sampleOnly />} />
           <Route path="/read/:id" element={
             <ProtectedRoute><EBookReader /></ProtectedRoute>
           } />
