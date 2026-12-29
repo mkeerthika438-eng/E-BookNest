@@ -111,6 +111,7 @@ export default function AIChatbot() {
       {(!open || minimized) && (
         <button
           type="button"
+          className="chatbot-fab"
           onClick={() => { setOpen(true); setMinimized(false); }}
           aria-label="Open NestAI Library Assistant"
           style={{
@@ -134,7 +135,7 @@ export default function AIChatbot() {
       {/* Expanded Chat Window */}
       {open && !minimized && (
         <div
-          className="card chatbot-window"
+          className="glass-card chatbot-window"
           style={{
             width: 'min(390px, calc(100vw - 24px))',
             height: 'min(540px, calc(100vh - 96px))',

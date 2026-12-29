@@ -75,7 +75,7 @@ export default function Navbar() {
   const dashboardPath = isAdmin ? '/admin' : isLibrarian ? '/librarian' : '/dashboard';
 
   return (
-    <header style={{ background: 'var(--surface)', borderBottom: '1px solid var(--border)', position: 'sticky', top: 0, zIndex: 50 }}>
+    <header className="glass-nav" style={{ position: 'sticky', top: 0, zIndex: 50 }}>
       <div className="container flex-between" style={{ height: 68, gap: 12 }}>
         <Link to="/" className="flex" style={{ alignItems: 'center', gap: 9, flexShrink: 0 }}>
           <div style={{ width: 34, height: 34, borderRadius: 10, background: 'var(--primary)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -100,7 +100,7 @@ export default function Navbar() {
             />
           </form>
           {showSuggest && suggestions.length > 0 && (
-            <div className="card" style={{ position: 'absolute', top: 46, left: 0, right: 0, zIndex: 80, padding: 6, boxShadow: 'var(--shadow-lg)' }}>
+            <div className="glass-card" style={{ position: 'absolute', top: 46, left: 0, right: 0, zIndex: 80, padding: 6, borderRadius: 14 }}>
               {suggestions.map((s) => (
                 <Link
                   key={s.id}
@@ -145,7 +145,7 @@ export default function Navbar() {
               <Link to="/notifications" className="btn btn-ghost btn-sm" style={{ position: 'relative' }} title="Notifications">
                 <Bell size={17} />
                 {unread > 0 && (
-                  <span style={{
+                  <span className="pulse-dot" style={{
                     position: 'absolute', top: 2, right: 2, background: 'var(--color-danger)',
                     color: '#fff', fontSize: 10, fontWeight: 700, borderRadius: 999,
                     minWidth: 16, height: 16, display: 'flex', alignItems: 'center', justifyContent: 'center'
@@ -160,7 +160,7 @@ export default function Navbar() {
                   <User size={16} /> <span className="hide-xs">{user.name?.split(' ')[0]}</span>
                 </button>
                 {menuOpen && (
-                  <div className="card" style={{ position: 'absolute', right: 0, top: 42, minWidth: 190, padding: 8, zIndex: 80, boxShadow: 'var(--shadow-lg)' }}>
+                  <div className="glass-card" style={{ position: 'absolute', right: 0, top: 42, minWidth: 190, padding: 8, zIndex: 80, borderRadius: 14 }}>
                     <div style={{ padding: '6px 10px 8px', borderBottom: '1px solid var(--border)', marginBottom: 6 }}>
                       <div style={{ fontWeight: 700, fontSize: '0.86rem' }}>{user.name}</div>
                       <span className="badge badge-blue" style={{ marginTop: 4, textTransform: 'capitalize' }}>

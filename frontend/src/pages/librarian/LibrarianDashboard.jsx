@@ -6,6 +6,8 @@ import {
   ClipboardList, ShieldAlert, IndianRupee
 } from 'lucide-react';
 import api, { extractErrorMessage } from '../../services/api';
+import ScrollReveal from '../../components/ScrollReveal';
+import KineticText from '../../components/KineticText';
 import { LoadingState, ErrorState } from '../../components/StateViews';
 
 export default function LibrarianDashboard() {
@@ -56,7 +58,7 @@ export default function LibrarianDashboard() {
     <div>
       <div className="flex-between mb-24" style={{ flexWrap: 'wrap', gap: 12 }}>
         <div>
-          <h2>Librarian Operations Desk</h2>
+          <KineticText text="Librarian Operations Desk" highlight="Librarian Desk" as="h2" style={{ marginBottom: 4 }} />
           <p className="muted" style={{ margin: 0 }}>Manage circulation, pending book requests, reservations, and member support.</p>
         </div>
         <div className="flex gap-8">
@@ -65,15 +67,17 @@ export default function LibrarianDashboard() {
         </div>
       </div>
 
-      <div className="grid-books" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(165px, 1fr))', marginBottom: 24 }}>
-        <StatCard icon={ClipboardList} label="Pending Requests" value={stats.pendingRequests} color="var(--color-amber)" />
-        <StatCard icon={BookCopy} label="Active Borrowings" value={stats.activeBorrowings} color="var(--primary)" />
-        <StatCard icon={AlertTriangle} label="Overdue Books" value={stats.overdueBooks} color="var(--color-danger)" />
-        <StatCard icon={BookmarkCheck} label="Reservations" value={stats.activeReservations} color="var(--accent)" />
-        <StatCard icon={IndianRupee} label="Unpaid Fines" value={`₹${stats.unpaidFines}`} color="var(--color-danger)" />
-        <StatCard icon={ShieldAlert} label="Open Tickets" value={stats.openTickets} color="var(--primary)" />
-        <StatCard icon={Library} label="Total Catalog Titles" value={stats.totalBooks} color="var(--color-success)" />
-      </div>
+      <ScrollReveal variant="fade-up">
+        <div className="bento-grid" style={{ marginBottom: 24 }}>
+          <StatCard icon={ClipboardList} label="Pending Requests" value={stats.pendingRequests} color="var(--color-amber)" tint="bento-tint-blue" />
+          <StatCard icon={BookCopy} label="Active Borrowings" value={stats.activeBorrowings} color="var(--primary)" />
+          <StatCard icon={AlertTriangle} label="Overdue Books" value={stats.overdueBooks} color="var(--color-danger)" />
+          <StatCard icon={BookmarkCheck} label="Reservations" value={stats.activeReservations} color="var(--accent)" tint="bento-tint-teal" />
+          <StatCard icon={IndianRupee} label="Unpaid Fines" value={`₹${stats.unpaidFines}`} color="var(--color-danger)" />
+          <StatCard icon={ShieldAlert} label="Open Tickets" value={stats.openTickets} color="var(--primary)" />
+          <StatCard icon={Library} label="Total Catalog Titles" value={stats.totalBooks} color="var(--color-success)" span={2} />
+        </div>
+      </ScrollReveal>
 
       <div className="card" style={{ padding: 20 }}>
         <div className="flex-between mb-16">
@@ -118,12 +122,14 @@ export default function LibrarianDashboard() {
   );
 }
 
-function StatCard({ icon: Icon, label, value, color }) {
+function StatCard({ icon: Icon, label, value, color, tint = '', span = 1 }) {
   return (
-    <div className="card" style={{ padding: 18 }}>
+    <div className={`bento-card ${tint} ${span === 2 ? 'bento-span-2' : ''}`} style={{ padding: 18 }}>
       <Icon size={20} color={color} />
-      <div style={{ fontSize: '1.45rem', fontWeight: 700, marginTop: 8 }}>{value}</div>
-      <div className="text-sm muted">{label}</div>
+      <div style={{ marginTop: 12 }}>
+        <div style={{ fontSize: '1.5rem', fontWeight: 800 }}>{value}</div>
+        <div className="text-sm muted">{label}</div>
+      </div>
     </div>
   );
 }

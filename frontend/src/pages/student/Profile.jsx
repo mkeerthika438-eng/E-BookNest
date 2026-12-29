@@ -4,6 +4,8 @@ import { UserCircle, Mail, Phone, Contact as IdCard, Calendar, Palette, Save } f
 import api, { extractErrorMessage } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import ThemeSelector from '../../components/ThemeSelector';
+import ScrollReveal from '../../components/ScrollReveal';
+import KineticText from '../../components/KineticText';
 import { LoadingState, ErrorState } from '../../components/StateViews';
 
 export default function Profile() {
@@ -64,11 +66,12 @@ export default function Profile() {
 
   return (
     <div>
-      <h2>Profile & Appearance Settings</h2>
+      <KineticText text="Profile & Appearance Settings" highlight="Appearance" as="h2" style={{ marginBottom: 4 }} />
       <p className="muted mb-24">Manage your institutional profile, reading interests, and website color theme.</p>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(310px, 1fr))', gap: 24, alignItems: 'start' }}>
-        <form onSubmit={handleSave} className="card" style={{ padding: 26 }}>
+      <ScrollReveal variant="fade-up">
+        <div className="bento-grid" style={{ alignItems: 'start' }}>
+          <form onSubmit={handleSave} className="bento-card bento-span-2" style={{ padding: 26 }}>
           <div className="flex gap-16" style={{ alignItems: 'center', marginBottom: 20 }}>
             <div style={{ width: 60, height: 60, borderRadius: '50%', background: 'var(--primary-light)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <UserCircle size={34} color="var(--primary)" />
@@ -128,8 +131,8 @@ export default function Profile() {
           </button>
         </form>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-          <div className="card" style={{ padding: 24 }}>
+        <div className="bento-span-2" style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+          <div className="bento-card bento-tint-blue" style={{ padding: 24 }}>
             <h3 style={{ fontSize: '1.05rem', marginBottom: 14 }}>Institutional Credentials</h3>
             <ProfileRow icon={Mail} label="Email" value={profile.email} />
             <ProfileRow icon={Phone} label="Phone" value={profile.phone || '—'} />
@@ -137,7 +140,7 @@ export default function Profile() {
             <ProfileRow icon={Calendar} label="Member Since" value={new Date(profile.created_at).toLocaleDateString()} />
           </div>
 
-          <div className="card" style={{ padding: 24 }}>
+          <div className="bento-card glass-card" style={{ padding: 24 }}>
             <h3 style={{ fontSize: '1.05rem', marginBottom: 6 }}>
               <Palette size={17} style={{ verticalAlign: -3 }} color="var(--primary)" /> Website Theme
             </h3>
@@ -145,7 +148,8 @@ export default function Profile() {
             <ThemeSelector />
           </div>
         </div>
-      </div>
+        </div>
+      </ScrollReveal>
     </div>
   );
 }

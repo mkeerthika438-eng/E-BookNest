@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Bell, CheckCheck, AlertCircle, RefreshCw, BookPlus, Heart, Sparkles } from 'lucide-react';
 import api from '../../services/api';
+import ScrollReveal from '../../components/ScrollReveal';
+import KineticText from '../../components/KineticText';
 import { LoadingState, EmptyState, ErrorState } from '../../components/StateViews';
 
 const TYPE_ICON = {
@@ -39,7 +41,7 @@ export default function Notifications() {
     <div>
       <div className="flex-between mb-24">
         <div>
-          <h2><Bell size={20} style={{ verticalAlign: -3 }} /> Notifications</h2>
+          <KineticText text="Notifications" highlight="Notifications" as="h2" style={{ marginBottom: 4 }} />
           <p className="muted" style={{ margin: 0 }}>Due dates, renewals, and updates.</p>
         </div>
         {notifications.some(n => !n.is_read) && (
@@ -52,25 +54,32 @@ export default function Notifications() {
       {!loading && !error && notifications.length === 0 && <EmptyState title="You're all caught up" message="No notifications right now." />}
 
       <div className="flex" style={{ flexDirection: 'column', gap: 10 }}>
-        {notifications.map(n => {
+        {notifications.map((n, idx) => {
           const Icon = TYPE_ICON[n.type] || Bell;
           return (
-            <div
-              key={n.id}
-              className="card flex gap-12"
-              style={{ padding: 16, alignItems: 'flex-start', background: n.is_read ? 'var(--color-white)' : 'var(--color-blue-light)', cursor: n.is_read ? 'default' : 'pointer' }}
-              onClick={() => !n.is_read && markRead(n.id)}
-            >
-              <Icon size={18} color="var(--color-blue)" style={{ marginTop: 2 }} />
-              <div style={{ flex: 1 }}>
-                <div className="flex-between">
-                  <strong className="text-sm">{n.title}</strong>
-                  <span className="text-sm muted">{new Date(n.created_at).toLocaleDateString()}</span>
+            <ScrollReveal key={n.id} variant="fade-up" delay={Math.min(idx * 35, 210)}>
+              <div
+                className={`${n.is_read ? 'card' : 'glass-card'} flex gap-12`}
+                style={{
+                  padding: 16,
+                  borderRadius: 14,
+                  alignItems: 'flex-start',
+                  background: n.is_read ? 'var(--surface)' : 'var(--primary-light)',
+                  cursor: n.is_read ? 'default' : 'pointer'
+                }}
+                onClick={() => !n.is_read && markRead(n.id)}
+              >
+                <Icon size={18} color="var(--primary)" style={{ marginTop: 2 }} />
+                <div style={{ flex: 1 }}>
+                  <div className="flex-between">
+                    <strong className="text-sm">{n.title}</strong>
+                    <span className="text-sm muted">{new Date(n.created_at).toLocaleDateString()}</span>
+                  </div>
+                  <p className="text-sm muted" style={{ margin: '4px 0 0' }}>{n.message}</p>
                 </div>
-                <p className="text-sm muted" style={{ margin: '4px 0 0' }}>{n.message}</p>
+                {!n.is_read && <span className="pulse-dot" style={{ width: 9, height: 9, borderRadius: '50%', background: 'var(--primary)', marginTop: 6 }} />}
               </div>
-              {!n.is_read && <span style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--color-blue)', marginTop: 6 }} />}
-            </div>
+            </ScrollReveal>
           );
         })}
       </div>

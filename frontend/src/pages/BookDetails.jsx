@@ -9,6 +9,7 @@ import api, { fileUrl, extractErrorMessage } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import StarRating from '../components/StarRating';
 import BookCard from '../components/BookCard';
+import ScrollReveal from '../components/ScrollReveal';
 import { LoadingState, ErrorState, EmptyState } from '../components/StateViews';
 
 export default function BookDetails() {
@@ -170,9 +171,9 @@ export default function BookDetails() {
       <div style={{ display: 'flex', gap: 36, flexWrap: 'wrap' }}>
         {/* Cover + actions */}
         <div style={{ width: 265, flexShrink: 0 }}>
-          <div className="card" style={{
+          <div className="glass-card" style={{
             height: 340, display: 'flex', alignItems: 'center', justifyContent: 'center',
-            background: 'var(--primary-light)', overflow: 'hidden'
+            background: 'linear-gradient(145deg, var(--primary-light), var(--surface))', overflow: 'hidden', borderRadius: 16
           }}>
             {book.cover_image
               ? <img src={fileUrl(book.cover_image)} alt={book.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
@@ -248,7 +249,7 @@ export default function BookDetails() {
 
           <p style={{ lineHeight: 1.7 }}>{book.description || 'No description available for this title.'}</p>
 
-          <div className="card mt-24" style={{ padding: 20 }}>
+          <div className="bento-card mt-24" style={{ padding: 20 }}>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 14 }}>
               <MetaRow icon={Hash} label="Book ID" value={book.book_id} />
               <MetaRow icon={Barcode} label="Barcode" value={book.barcode || book.book_id} />
@@ -301,12 +302,14 @@ export default function BookDetails() {
 
       {/* Similar Books */}
       {similar.length > 0 && (
-        <section style={{ marginTop: 52 }}>
-          <h3 className="mb-16">Similar Books You May Like</h3>
-          <div className="grid-books">
-            {similar.map((b) => <BookCard key={b.id} book={b} />)}
-          </div>
-        </section>
+        <ScrollReveal variant="fade-up">
+          <section style={{ marginTop: 52 }}>
+            <h3 className="mb-16">Similar Books You May Like</h3>
+            <div className="grid-books">
+              {similar.map((b) => <BookCard key={b.id} book={b} />)}
+            </div>
+          </section>
+        </ScrollReveal>
       )}
     </div>
   );

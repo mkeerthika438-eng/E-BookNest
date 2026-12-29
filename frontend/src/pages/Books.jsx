@@ -4,6 +4,8 @@ import { SlidersHorizontal, X } from 'lucide-react';
 import api, { extractErrorMessage } from '../services/api';
 import BookCard from '../components/BookCard';
 import ThreeDBookShowcase from '../components/ThreeDBookShowcase';
+import ScrollReveal from '../components/ScrollReveal';
+import KineticText from '../components/KineticText';
 import { BookSkeletonGrid, EmptyState, ErrorState } from '../components/StateViews';
 
 export default function Books() {
@@ -61,7 +63,7 @@ export default function Books() {
     <div className="container" style={{ padding: '32px 24px 60px' }}>
       <div className="flex-between mb-24" style={{ flexWrap: 'wrap', gap: 12 }}>
         <div>
-          <h2 style={{ margin: 0 }}>{showThreeDBooks ? '3D E-Books' : 'Browse Institutional Catalog'}</h2>
+          <KineticText text={showThreeDBooks ? '3D Digital E-Books' : 'Browse Institutional Catalog'} highlight="3D Institutional" as="h2" style={{ margin: 0 }} />
           {search && <p className="muted text-sm" style={{ margin: '4px 0 0' }}>Results for "{search}"</p>}
         </div>
         <button className="btn btn-outline btn-sm" onClick={() => setShowFilters((s) => !s)}>
@@ -69,10 +71,14 @@ export default function Books() {
         </button>
       </div>
 
-      {showThreeDBooks && <ThreeDBookShowcase />}
+      {showThreeDBooks && (
+        <ScrollReveal variant="fade-up">
+          <ThreeDBookShowcase />
+        </ScrollReveal>
+      )}
 
       {showFilters && (
-        <div className="card mb-24" style={{ padding: 18, display: 'flex', gap: 14, flexWrap: 'wrap', alignItems: 'flex-end' }}>
+        <div className="glass-card mb-24" style={{ padding: 18, borderRadius: 16, display: 'flex', gap: 14, flexWrap: 'wrap', alignItems: 'flex-end' }}>
           <div>
             <label className="text-sm" style={{ fontWeight: 600, display: 'block', marginBottom: 6 }}>Category</label>
             <select className="input" value={category} onChange={(e) => updateParam('category', e.target.value)} style={{ minWidth: 165 }}>
@@ -130,7 +136,7 @@ export default function Books() {
         />
       )}
       {!loading && !error && books.length > 0 && (
-        <>
+        <ScrollReveal variant="fade-up">
           <div className="grid-books">{books.map((b) => <BookCard key={b.id} book={b} />)}</div>
           {pagination.totalPages > 1 && (
             <div className="flex-center gap-8 mt-32">
@@ -141,7 +147,7 @@ export default function Books() {
                 onClick={() => updateParam('page', String(pagination.page + 1))}>Next</button>
             </div>
           )}
-        </>
+        </ScrollReveal>
       )}
     </div>
   );

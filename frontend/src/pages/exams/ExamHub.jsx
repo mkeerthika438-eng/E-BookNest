@@ -8,6 +8,8 @@ import {
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import api, { extractErrorMessage } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
+import ScrollReveal from '../../components/ScrollReveal';
+import KineticText from '../../components/KineticText';
 import { LoadingState, ErrorState } from '../../components/StateViews';
 
 export default function ExamHub() {
@@ -66,11 +68,11 @@ export default function ExamHub() {
 
   return (
     <div className="container" style={{ padding: '32px 24px 64px' }}>
-      <div className="card mb-24" style={{ background: 'var(--hero-gradient)', color: '#fff', padding: '30px 28px', border: 'none' }}>
-        <span className="badge" style={{ background: 'rgba(255,255,255,0.16)', color: '#E0F2FE', marginBottom: 10 }}>
+      <div className="bento-card bento-featured-gradient mb-24" style={{ padding: '30px 28px', border: 'none' }}>
+        <span className="glass-pill" style={{ marginBottom: 12, width: 'fit-content' }}>
           Competitive Exam Preparation Hub
         </span>
-        <h1 style={{ color: '#fff', marginBottom: 8 }}>TNPSC, UPSC, SSC, Banking & Railway Prep</h1>
+        <KineticText text="TNPSC, UPSC, SSC, Banking & Railway Prep" highlight="TNPSC, UPSC, Banking" as="h1" style={{ color: '#fff', marginBottom: 8 }} />
         <p style={{ color: '#CBD5E1', maxWidth: 680, margin: 0 }}>
           Subject-wise notes, previous-year papers, daily practice MCQs, current affairs, timed mock tests, and personalized performance analytics.
         </p>
@@ -92,31 +94,33 @@ export default function ExamHub() {
 
       {/* Tab 1: All 8 Exam Categories */}
       {tab === 'categories' && (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(270px, 1fr))', gap: 18 }}>
-          {categories.map((cat) => (
-            <Link key={cat.id} to={`/exams/${cat.slug}`} className="card book-card" style={{ padding: 20, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-              <div>
-                <div className="flex-between mb-8">
-                  <span className="badge badge-blue">{cat.short_name}</span>
-                  {cat.user_progress && (
-                    <span className="badge badge-success">Best: {Number(cat.user_progress.best_score).toFixed(0)}%</span>
-                  )}
+        <div className="bento-grid">
+          {categories.map((cat, idx) => (
+            <ScrollReveal key={cat.id} variant="fade-up" delay={idx * 45} className={idx < 2 ? 'bento-span-2' : ''}>
+              <Link to={`/exams/${cat.slug}`} className={`bento-card ${idx === 0 ? 'bento-tint-blue' : idx === 1 ? 'bento-tint-teal' : ''}`} style={{ height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+                <div>
+                  <div className="flex-between mb-8">
+                    <span className="badge badge-blue">{cat.short_name}</span>
+                    {cat.user_progress && (
+                      <span className="badge badge-success">Best: {Number(cat.user_progress.best_score).toFixed(0)}%</span>
+                    )}
+                  </div>
+                  <h3 style={{ fontSize: '1.08rem', marginBottom: 6 }}>{cat.name}</h3>
+                  <p className="text-sm muted" style={{ lineHeight: 1.5, marginBottom: 14 }}>{cat.description}</p>
                 </div>
-                <h3 style={{ fontSize: '1.08rem', marginBottom: 6 }}>{cat.name}</h3>
-                <p className="text-sm muted" style={{ lineHeight: 1.5, marginBottom: 14 }}>{cat.description}</p>
-              </div>
-              <div>
-                <div className="flex gap-8 text-sm muted" style={{ flexWrap: 'wrap', marginBottom: 12 }}>
-                  <span>{cat.subject_count} Subjects</span> ·
-                  <span>{cat.material_count} Materials</span> ·
-                  <span>{cat.question_count} Qs</span> ·
-                  <span>{cat.mock_count} Mocks</span>
+                <div>
+                  <div className="flex gap-8 text-sm muted" style={{ flexWrap: 'wrap', marginBottom: 12 }}>
+                    <span>{cat.subject_count} Subjects</span> ·
+                    <span>{cat.material_count} Materials</span> ·
+                    <span>{cat.question_count} Qs</span> ·
+                    <span>{cat.mock_count} Mocks</span>
+                  </div>
+                  <div className="text-sm" style={{ color: 'var(--primary)', fontWeight: 700 }}>
+                    Open Study Workspace <ArrowRight size={13} className="micro-arrow" style={{ verticalAlign: -2 }} />
+                  </div>
                 </div>
-                <div className="text-sm" style={{ color: 'var(--primary)', fontWeight: 700 }}>
-                  Open Study Workspace <ArrowRight size={13} style={{ verticalAlign: -2 }} />
-                </div>
-              </div>
-            </Link>
+              </Link>
+            </ScrollReveal>
           ))}
         </div>
       )}

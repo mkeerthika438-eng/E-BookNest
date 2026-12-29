@@ -74,8 +74,8 @@ export default function DashboardLayout() {
       <Navbar />
       <div className="container dash-shell" style={{ display: 'flex', gap: 24, alignItems: 'flex-start', padding: '24px 24px 70px', flex: 1 }}>
         <aside
-          className={`card dash-sidebar ${collapsed ? 'is-collapsed' : ''}`}
-          style={{ width: collapsed ? 68 : 238, flexShrink: 0, padding: 10, position: 'sticky', top: 84, transition: 'width 0.2s ease' }}
+          className={`glass-card dash-sidebar ${collapsed ? 'is-collapsed' : ''}`}
+          style={{ width: collapsed ? 68 : 238, flexShrink: 0, padding: 10, borderRadius: 16, position: 'sticky', top: 84, transition: 'width 0.2s ease' }}
         >
           <div className="flex-between collapse-toggle-row" style={{ padding: '2px 4px 8px', borderBottom: '1px solid var(--border)', marginBottom: 6 }}>
             {!collapsed && <span className="text-sm muted" style={{ fontSize: '0.72rem', fontWeight: 700, paddingLeft: 6 }}>MENU</span>}
@@ -114,9 +114,9 @@ export default function DashboardLayout() {
           display: flex; align-items: center; gap: 10px;
           padding: 9px 12px; border-radius: 10px;
           color: var(--text-muted); font-size: 0.88rem; font-weight: 500;
-          margin-bottom: 2px; transition: background 0.15s ease, color 0.15s ease;
+          margin-bottom: 2px; transition: background 0.16s ease, color 0.16s ease, transform 0.16s ease;
         }
-        .sidebar-link:hover { background: var(--primary-light); color: var(--primary); text-decoration: none; }
+        .sidebar-link:hover { background: var(--primary-light); color: var(--primary); text-decoration: none; transform: translateX(3px); }
         .sidebar-link.active { background: var(--primary); color: #fff; }
         .dash-sidebar.is-collapsed .sidebar-link { justify-content: center; padding: 10px; }
         @media (max-width: 860px) {
